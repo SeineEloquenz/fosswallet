@@ -142,4 +142,20 @@
     <string name="shortcut_failed">Otselingi lisamine ei õnnestunud</string>
     <string name="fullscreen_only_brightness">Vaid triipkoodi täisekraanivaates</string>
     <string name="last_updated">Viimane uuendus: %1$s</string>
+    <string name="barcode_format_fallback_title">Triipkoodi vorming ei säilunud</string>
+    <string name="barcode_format_fallback_warning">Järgnevad triipkoodivormingud pole toetatud:\n%1$s\n\nNad asendatakse QR-koodidega, mis aga ei pruugi olla korrektselt skaneeritavad.</string>
+    <string name="pass_voided">Kehtetu</string>
+    <string name="additional_info">Lisateave</string>
+    <string name="links">Lingid</string>
+    <string name="no_app_for_link">Selle lingi avamiseks ei leidu rakendust</string>
+    <string name="link_management">Halda</string>
+    <string name="take_photo">Pildista</string>
+    <string name="photo_capture_failed">Pildistamine ei õnnestu. Palun proovi uuesti.</string>
+    <string name="preview_load_failed">Selle faili avamine ei õnnestunud. Palun vali muu pilt või PDF-fail.</string>
+    <string name="previous_page">Eelmine</string>
+    <string name="next_page">Järgmine</string>
+    <string name="choose_another_file">Vali muu fail</string>
+    <string name="use_this_barcode">Kasuta seda triipkoodi</string>
+    <string name="no_barcode_in_view">Kaameravaates pole triipkoodi. Suumi välja või nihuta vaade triipkoodi kohale.</string>
+    <string name="no_barcode_on_page">Kaameravaates pole triipkoodi. Suumi välja, nihuta vaade triipkoodi kohale või katseta muu lehega.</string>
 </resources>
