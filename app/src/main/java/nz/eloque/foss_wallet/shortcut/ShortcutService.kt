@@ -19,7 +19,6 @@ import jakarta.inject.Inject
 import nz.eloque.foss_wallet.MainActivity
 import nz.eloque.foss_wallet.R
 import nz.eloque.foss_wallet.model.Pass
-import nz.eloque.foss_wallet.shortcut.ShortcutService.Companion.BASE_URI
 
 /**
  * Home-screen shortcuts that deep-link into a single pass via [BASE_URI]/{passId}.
@@ -49,11 +48,18 @@ class ShortcutService
                 return
             }
 
+            val label =
+                shortcutName.ifBlank {
+                    pass.logoText?.ifBlank { null }
+                        ?: pass.organization.ifBlank { null }
+                        ?: context.getString(R.string.pass)
+                }
+
             val shortcut =
                 ShortcutInfoCompat
                     .Builder(context, pass.shortcutId())
-                    .setShortLabel(shortcutName)
-                    .setLongLabel(shortcutName)
+                    .setShortLabel(label)
+                    .setLongLabel(label)
                     .setIcon(icon)
                     .setIntent(pass.viewIntent())
                     .build()
@@ -67,7 +73,7 @@ class ShortcutService
          * A pinned shortcut cannot be removed from the home screen programmatically
          */
         fun disable(pass: Pass) {
-            ShortcutManagerCompat.disableShortcuts(context, listOf(pass.shortcutId()), "")
+            ShortcutManagerCompat.disableShortcuts(context, listOf(pass.shortcutId()), null)
         }
 
         private fun Pass.shortcutId(): String = "pass_$id"
