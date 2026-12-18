@@ -54,7 +54,9 @@ suspend fun TextClassifier.detectLinks(
     return withContext(Dispatchers.Default) {
         val links =
             generateLinks(request).links.filter { link ->
-                existing.none { it.start < link.end && link.start < it.end } && link.isConfident()
+                link.isWithin(text) &&
+                    existing.none { it.start < link.end && link.start < it.end } &&
+                    link.isConfident()
             }
         buildAnnotatedString {
             append(text)
@@ -69,6 +71,9 @@ suspend fun TextClassifier.detectLinks(
 private const val MIN_CONFIDENCE = 0.5f
 
 private fun TextLinks.TextLink.isConfident(): Boolean = entityCount > 0 && getConfidenceScore(getEntity(0)) >= MIN_CONFIDENCE
+
+// Vendor classifiers can return empty or out of range spans, and classifyText throws on those.
+private fun TextLinks.TextLink.isWithin(text: CharSequence): Boolean = start in 0 until end && end <= text.length
 
 private fun DataDetectorType.entityTypes(): List<String> =
     when (this) {

@@ -51,6 +51,7 @@ class DataDetectionTest {
             endIndex: Int,
             defaultLocales: LocaleList?,
         ): TextClassification {
+            TextClassification.Request.Builder(text, startIndex, endIndex)
             val context = ApplicationProvider.getApplicationContext<android.content.Context>()
             val intent = PendingIntent.getActivity(context, 0, Intent(), PendingIntent.FLAG_IMMUTABLE)
             val action = RemoteAction(Icon.createWithResource(context, android.R.drawable.ic_menu_call), "Call", "Call", intent)
@@ -115,5 +116,14 @@ class DataDetectionTest {
         val detected = runBlocking { classifier.detectLinks(text, setOf(DataDetectorType.ADDRESS), styles) }
 
         assertEquals(listOf(15 until 43), detected.links())
+    }
+
+    @Test
+    fun `ignores spans outside the text`() {
+        val text = AnnotatedString("Hauptstraße 5, 20095 Hamburg")
+        val classifier = FakeClassifier(listOf(5..4, -1..3, 21..text.length + 4, 0..13))
+        val detected = runBlocking { classifier.detectLinks(text, setOf(DataDetectorType.ADDRESS), styles) }
+
+        assertEquals(listOf(0 until 14), detected.links())
     }
 }
