@@ -13,3 +13,4 @@ jobs:
     uses: SeineEloquenz/ci/.github/workflows/update-android-sdk.yml@main
     with:
       nix-file: shell.nix
+      versions-file: gradle/libs.versions.toml

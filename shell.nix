@@ -7,7 +7,7 @@ let
   buildToolsVersion = "37.0.0";
 
   buildToolsVersions = [ buildToolsVersion ];
-  platformVersions = [ "37" ];
+  platformVersions = [ "37.2" ];
 
   pkgs = import nixpkgs {
     inherit system;
