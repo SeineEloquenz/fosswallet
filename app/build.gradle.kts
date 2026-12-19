@@ -54,8 +54,8 @@ android {
         applicationId = "nz.eloque.foss_wallet"
         minSdk = 28
         targetSdk = 37
-        versionCode = 122
-        versionName = "0.52.0"
+        versionCode = 123
+        versionName = "0.52.1"
 
         vectorDrawables {
             useSupportLibrary = true

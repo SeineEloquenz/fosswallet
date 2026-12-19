@@ -1,0 +1,3 @@
+* Fix rendering to make legacy rendering mode obsolete
+* Fix crash when opening some passes with links in their fields
+* Ignore unreliable link detections in pass fields
