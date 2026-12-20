@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.test.core.app.ApplicationProvider
 import androidx.work.Data
 import androidx.work.ListenableWorker
+import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.runBlocking
@@ -14,6 +15,7 @@ import nz.eloque.foss_wallet.model.Pass
 import nz.eloque.foss_wallet.model.PassType
 import nz.eloque.foss_wallet.notifications.NotificationService
 import nz.eloque.foss_wallet.persistence.PassStore
+import nz.eloque.foss_wallet.persistence.SettingsStore
 import nz.eloque.foss_wallet.persistence.TransactionalExecutor
 import nz.eloque.foss_wallet.persistence.loader.InvalidPassException
 import nz.eloque.foss_wallet.persistence.localization.PassLocalizationRepository
@@ -26,6 +28,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.mockito.Mockito.mock
+import org.mockito.Mockito.mockingDetails
 import org.mockito.Mockito.`when`
 import org.mockito.stubbing.Answer
 import org.robolectric.RobolectricTestRunner
@@ -35,6 +38,7 @@ import java.net.ConnectException
 import java.net.SocketTimeoutException
 import java.security.cert.CertificateException
 import java.time.Instant
+import java.util.UUID
 import javax.net.ssl.SSLHandshakeException
 import javax.net.ssl.SSLPeerUnverifiedException
 
@@ -52,8 +56,12 @@ class UpdateWorkerTest {
             type = PassType.Generic,
             barCodes = emptySet(),
             addedAt = Instant.EPOCH,
+            webServiceUrl = "https://example.com",
+            authToken = "token",
+            passTypeIdentifier = "pass.type",
         )
     private val stored = LocalizedPassWithTags.placeholder().copy(pass = pass)
+    private val workerId = UUID.fromString("00000000-0000-0000-0000-000000000010")
 
     private fun data(id: String?): Data =
         if (id == null) {
@@ -62,16 +70,36 @@ class UpdateWorkerTest {
             Data.Builder().putString("id", id).build()
         }
 
+    private fun settings(enabled: Boolean = true): SettingsStore =
+        mock(
+            SettingsStore::class.java,
+            Answer { invocation ->
+                if (invocation.method.name == "isSyncEnabled") enabled else null
+            },
+        )
+
     private fun worker(
         store: PassStore,
         input: Data,
         attempt: Int,
+        settingsStore: SettingsStore = settings(),
+        workManager: WorkManager = mock(WorkManager::class.java),
+        id: UUID = workerId,
     ): UpdateWorker {
         val params = mock(WorkerParameters::class.java)
         `when`(params.inputData).thenReturn(input)
         `when`(params.runAttemptCount).thenReturn(attempt)
-        return UpdateWorker(context, params, store)
+        `when`(params.id).thenReturn(id)
+        return UpdateWorker(context, params, store, settingsStore) { workManager }
     }
+
+    private fun canceledWorkIds(manager: WorkManager): List<UUID> =
+        mockingDetails(manager).invocations
+            .filter { it.method.name == "cancelWorkById" }
+            .map { it.arguments[0] as UUID }
+
+    private fun uniqueWorkCancellations(manager: WorkManager) =
+        mockingDetails(manager).invocations.filter { it.method.name == "cancelUniqueWork" }
 
     private fun store(
         pass: LocalizedPassWithTags? = stored,
@@ -192,30 +220,120 @@ class UpdateWorkerTest {
 
     @Test
     fun `missing or blank id is a safe no-op`() {
-        for (input in listOf(data(null), data(" "), data(""))) {
+        for ((index, input) in listOf(data(null), data(" "), data("")).withIndex()) {
             val lookups = mutableListOf<String?>()
             val updates = mutableListOf<Pass>()
             val store = store(lookups = lookups, updates = updates)
+            val manager = mock(WorkManager::class.java)
+            val id = UUID.fromString("00000000-0000-0000-0000-00000000002$index")
 
-            val result = runBlocking { worker(store, input, 0).doWork() }
+            val result = runBlocking { worker(store, input, 0, workManager = manager, id = id).doWork() }
 
             assertEquals(ListenableWorker.Result.success(), result)
             assertTrue(lookups.isEmpty())
             assertTrue(updates.isEmpty())
+            assertEquals(listOf(id), canceledWorkIds(manager))
+            assertTrue(uniqueWorkCancellations(manager).isEmpty())
         }
     }
 
     @Test
-    fun `deleted pass is a safe no-op`() {
+    fun `deleted pass retires its own work request`() {
         val lookups = mutableListOf<String?>()
         val updates = mutableListOf<Pass>()
         val store = store(pass = null, lookups = lookups, updates = updates)
+        val manager = mock(WorkManager::class.java)
+        val id = UUID.fromString("00000000-0000-0000-0000-000000000030")
 
-        val result = runBlocking { worker(store, data("missing"), 0).doWork() }
+        val result = runBlocking { worker(store, data("missing"), 0, workManager = manager, id = id).doWork() }
 
         assertEquals(ListenableWorker.Result.success(), result)
         assertEquals(listOf("missing"), lookups)
         assertTrue(updates.isEmpty())
+        assertEquals(listOf(id), canceledWorkIds(manager))
+        assertTrue(uniqueWorkCancellations(manager).isEmpty())
+    }
+
+    @Test
+    fun `disabled sync retires legacy work without lookup or network update`() {
+        val lookups = mutableListOf<String?>()
+        val updates = mutableListOf<Pass>()
+        val store = store(lookups = lookups, updates = updates)
+        val manager = mock(WorkManager::class.java)
+        val id = UUID.fromString("00000000-0000-0000-0000-000000000031")
+
+        val result =
+            runBlocking {
+                worker(store, data(pass.id), 0, settings(enabled = false), manager, id).doWork()
+            }
+
+        assertEquals(ListenableWorker.Result.success(), result)
+        assertTrue(lookups.isEmpty())
+        assertTrue(updates.isEmpty())
+        assertEquals(listOf(id), canceledWorkIds(manager))
+        assertTrue(uniqueWorkCancellations(manager).isEmpty())
+    }
+
+    @Test
+    fun `sync disabled while loading pass retires work without updating`() {
+        val lookups = mutableListOf<String?>()
+        val updates = mutableListOf<Pass>()
+        val store = store(lookups = lookups, updates = updates)
+        val manager = mock(WorkManager::class.java)
+        val id = UUID.fromString("00000000-0000-0000-0000-000000000032")
+        var checks = 0
+        val settings =
+            mock(
+                SettingsStore::class.java,
+                Answer { invocation ->
+                    if (invocation.method.name == "isSyncEnabled") checks++ == 0 else null
+                },
+            )
+
+        val result = runBlocking { worker(store, data(pass.id), 0, settings, manager, id).doWork() }
+
+        assertEquals(ListenableWorker.Result.success(), result)
+        assertEquals(listOf(pass.id), lookups)
+        assertTrue(updates.isEmpty())
+        assertEquals(listOf(id), canceledWorkIds(manager))
+    }
+
+    @Test
+    fun `non-updatable pass retires its own work request without updating`() {
+        val nonUpdatable = pass.copy(webServiceUrl = null, authToken = null, passTypeIdentifier = null)
+        val lookups = mutableListOf<String?>()
+        val updates = mutableListOf<Pass>()
+        val store =
+            store(
+                pass = LocalizedPassWithTags.placeholder().copy(pass = nonUpdatable),
+                lookups = lookups,
+                updates = updates,
+            )
+        val manager = mock(WorkManager::class.java)
+        val id = UUID.fromString("00000000-0000-0000-0000-000000000033")
+
+        val result = runBlocking { worker(store, data(nonUpdatable.id), 0, workManager = manager, id = id).doWork() }
+
+        assertEquals(ListenableWorker.Result.success(), result)
+        assertEquals(listOf(nonUpdatable.id), lookups)
+        assertTrue(updates.isEmpty())
+        assertEquals(listOf(id), canceledWorkIds(manager))
+        assertTrue(uniqueWorkCancellations(manager).isEmpty())
+    }
+
+    @Test
+    fun `valid update does not cancel its work request`() {
+        val updates = mutableListOf<Pass>()
+        val store = store(result = UpdateResult.NotUpdated, updates = updates)
+        val manager = mock(WorkManager::class.java)
+        val id = UUID.fromString("00000000-0000-0000-0000-000000000034")
+
+        val result = runBlocking { worker(store, data(pass.id), 0, workManager = manager, id = id).doWork() }
+
+        assertEquals(ListenableWorker.Result.success(), result)
+        assertEquals(listOf(pass), updates)
+        assertTrue(canceledWorkIds(manager).isEmpty())
+        assertTrue(uniqueWorkCancellations(manager).isEmpty())
     }
 
     @Test
@@ -235,11 +353,13 @@ class UpdateWorkerTest {
         for (outcome in outcomes) {
             val updates = mutableListOf<Pass>()
             val store = store(result = outcome, updates = updates)
+            val manager = mock(WorkManager::class.java)
 
-            val result = runBlocking { worker(store, data(pass.id), 0).doWork() }
+            val result = runBlocking { worker(store, data(pass.id), 0, workManager = manager).doWork() }
 
             assertEquals("$outcome should finish", ListenableWorker.Result.success(), result)
             assertEquals(listOf(pass), updates)
+            assertTrue(canceledWorkIds(manager).isEmpty())
         }
     }
 

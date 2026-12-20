@@ -53,6 +53,12 @@ class UpdateSchedulerTest {
             barCodes = emptySet(),
             addedAt = Instant.EPOCH,
         )
+    private val updatablePass =
+        pass.copy(
+            webServiceUrl = "https://example.com",
+            authToken = "token",
+            passTypeIdentifier = "pass.type",
+        )
 
     @Before
     fun clearPreferences() {
@@ -61,6 +67,12 @@ class UpdateSchedulerTest {
 
     private fun enqueued(manager: WorkManager = workManager) =
         mockingDetails(manager).invocations.filter { it.method.name == "enqueueUniquePeriodicWork" }
+
+    private fun canceled(manager: WorkManager = workManager) =
+        mockingDetails(manager).invocations.filter { it.method.name == "cancelUniqueWork" }
+
+    private fun canceledAll(manager: WorkManager = workManager) =
+        mockingDetails(manager).invocations.filter { it.method.name == "cancelAllWorkByTag" }
 
     private fun repositoryWith(vararg passes: Pass): PassRepository =
         mock(
@@ -132,6 +144,64 @@ class UpdateSchedulerTest {
 
         assertTrue(enqueued().isEmpty())
     }
+
+    @Test
+    fun `reconcile keeps eligible update work without resetting its schedule`() {
+        settings.enableSync(true)
+        scheduler.reconcileUpdate(updatablePass)
+
+        val arguments = enqueued().single().arguments
+        assertEquals(updatablePass.id, arguments[0])
+        assertEquals(ExistingPeriodicWorkPolicy.KEEP, arguments[1])
+        val request = arguments[2] as PeriodicWorkRequest
+        assertTrue(UpdateScheduler.UPDATE_TAG in request.tags)
+        assertEquals(updatablePass.id, request.workSpec.input.getString("id"))
+        assertTrue(canceled().isEmpty())
+    }
+
+    @Test
+    fun `reconcile cancels stale work for a pass that is no longer updatable`() {
+        settings.enableSync(true)
+        scheduler.reconcileUpdate(pass)
+
+        assertTrue(enqueued().isEmpty())
+        assertEquals(pass.id, canceled().single().arguments[0])
+    }
+
+    @Test
+    fun `reconcile does not schedule while sync is disabled`() {
+        settings.enableSync(false)
+        scheduler.reconcileUpdate(updatablePass)
+
+        assertTrue(enqueued().isEmpty())
+        assertTrue(canceled().isEmpty())
+    }
+
+    @Test
+    fun `reconcile keeps fixed mode eligibility for archived or expired updatable passes`() {
+        settings.enableSync(true)
+        val expired = updatablePass.copy(voided = true, expirationDate = java.time.Instant.EPOCH.atZone(java.time.ZoneOffset.UTC))
+        scheduler.reconcileUpdate(expired)
+
+        val arguments = enqueued().single().arguments
+        assertEquals(expired.id, arguments[0])
+        assertEquals(ExistingPeriodicWorkPolicy.KEEP, arguments[1])
+    }
+
+    @Test
+    fun `disable sync cancels all update tagged work including orphans`() =
+        runBlocking {
+            settings.enableSync(true)
+            val repository = repositoryWith(pass)
+            val scheduler = UpdateScheduler(repository, settings) { workManager }
+
+            scheduler.disableSync()
+
+            val calls = mockingDetails(workManager).invocations
+            assertEquals(listOf("cancelAllWorkByTag"), calls.map { it.method.name })
+            assertEquals(UpdateScheduler.UPDATE_TAG, calls.single().arguments[0])
+            assertTrue(mockingDetails(repository).invocations.isEmpty())
+        }
 
     @Test
     fun `requires connectivity and retains per-pass scheduling and backoff`() {
@@ -293,8 +363,8 @@ class UpdateSchedulerTest {
                                 events.add("enqueue:${invocation.arguments[0]}:${invocation.arguments[1]}")
                                 migrationOperation
                             }
-                            "cancelUniqueWork" -> {
-                                events.add("cancel:${invocation.arguments[0]}")
+                            "cancelAllWorkByTag" -> {
+                                events.add("cancelAll:${invocation.arguments[0]}")
                                 null
                             }
                             else -> null
@@ -338,7 +408,7 @@ class UpdateSchedulerTest {
             assertEquals(
                 listOf(
                     "enqueue:${pass.id}:${ExistingPeriodicWorkPolicy.UPDATE}",
-                    "cancel:${pass.id}",
+                    "cancelAll:${UpdateScheduler.UPDATE_TAG}",
                 ),
                 events.toList(),
             )

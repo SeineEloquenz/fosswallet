@@ -26,8 +26,10 @@ class UpdateScheduler
         private val workManager: Lazy<WorkManager>,
     ) {
         suspend fun disableSync() {
-            val updatablePasses = passRepository.updatable()
-            updatablePasses.forEach { cancelUpdate(it) }
+            synchronized(SUBMISSION_LOCK) {
+                Log.i(TAG, "Canceled all pass updates")
+                workManager.get().cancelAllWorkByTag(UPDATE_TAG)
+            }
         }
 
         suspend fun enableSync() {
@@ -48,6 +50,20 @@ class UpdateScheduler
                     workManager
                         .get()
                         .enqueueUniquePeriodicWork(pass.id, ExistingPeriodicWorkPolicy.REPLACE, workRequest(pass))
+                }
+            }
+        }
+
+        fun reconcileUpdate(pass: Pass) {
+            synchronized(SUBMISSION_LOCK) {
+                if (!pass.updatable()) {
+                    Log.i(TAG, "Canceled update for pass ${pass.id}")
+                    workManager.get().cancelUniqueWork(pass.id)
+                } else if (settingsStore.isSyncEnabled()) {
+                    Log.i(TAG, "Reconciled update for pass ${pass.id}")
+                    workManager
+                        .get()
+                        .enqueueUniquePeriodicWork(pass.id, ExistingPeriodicWorkPolicy.KEEP, workRequest(pass))
                 }
             }
         }
@@ -88,7 +104,7 @@ class UpdateScheduler
             PeriodicWorkRequestBuilder<UpdateWorker>(settingsStore.syncInterval().toJavaDuration())
                 .setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build())
                 .setInputData(Data.Builder().putString("id", pass.id).build())
-                .addTag("update")
+                .addTag(UPDATE_TAG)
                 .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, 1, TimeUnit.MINUTES)
                 .build()
 
@@ -101,6 +117,7 @@ class UpdateScheduler
 
         companion object {
             const val TAG = "UpdateScheduler"
+            const val UPDATE_TAG = "update"
             const val SCHEDULING_VERSION = 1
             private val SUBMISSION_LOCK = Any()
         }

@@ -4,11 +4,14 @@ import android.content.Context
 import android.util.Log
 import androidx.hilt.work.HiltWorker
 import androidx.work.CoroutineWorker
+import androidx.work.WorkManager
 import androidx.work.WorkerParameters
+import dagger.Lazy
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedInject
 import kotlinx.coroutines.CancellationException
 import nz.eloque.foss_wallet.persistence.PassStore
+import nz.eloque.foss_wallet.persistence.SettingsStore
 import nz.eloque.foss_wallet.persistence.loader.InvalidInputException
 import java.io.IOException
 import java.security.GeneralSecurityException
@@ -24,13 +27,30 @@ class UpdateWorker
         @Assisted appContext: Context,
         @Assisted workerParams: WorkerParameters,
         private val passStore: PassStore,
+        private val settingsStore: SettingsStore,
+        private val workManager: Lazy<WorkManager>,
     ) : CoroutineWorker(appContext, workerParams) {
         override suspend fun doWork(): Result {
-            val id = inputData.getString("id")
-            if (id.isNullOrBlank()) return Result.success()
+            val passId = inputData.getString("id")
+            if (passId.isNullOrBlank()) {
+                retireStaleRequest()
+                return Result.success()
+            }
+            if (!settingsStore.isSyncEnabled()) {
+                retireStaleRequest()
+                return Result.success()
+            }
             val result =
                 try {
-                    val pass = passStore.passById(id) ?: return Result.success()
+                    val pass = passStore.passById(passId)
+                    if (pass == null || !pass.pass.updatable()) {
+                        retireStaleRequest()
+                        return Result.success()
+                    }
+                    if (!settingsStore.isSyncEnabled()) {
+                        retireStaleRequest()
+                        return Result.success()
+                    }
                     passStore.update(pass.pass)
                 } catch (e: CancellationException) {
                     throw e
@@ -43,6 +63,10 @@ class UpdateWorker
             } else {
                 Result.success()
             }
+        }
+
+        private fun retireStaleRequest() {
+            workManager.get().cancelWorkById(id)
         }
 
         companion object {
