@@ -1,18 +1,23 @@
 package nz.eloque.foss_wallet.api
 
-import io.ktor.client.HttpClient
-import io.ktor.client.engine.okhttp.OkHttp
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import mockwebserver3.MockResponse
 import mockwebserver3.MockWebServer
+import mockwebserver3.SocketEffect
 import nz.eloque.foss_wallet.model.PassWebService
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
+import java.io.IOException
 import java.util.UUID
+import java.util.concurrent.TimeUnit
 
 class PassbookApiTest {
     private lateinit var server: MockWebServer
@@ -22,7 +27,7 @@ class PassbookApiTest {
     fun setUp() {
         server = MockWebServer()
         server.start()
-        api = PassbookApi(HttpClient(OkHttp))
+        api = PassbookApi()
     }
 
     @After
@@ -184,5 +189,124 @@ class PassbookApiTest {
         val result = runBlocking { api.getUpdated(service()) }
 
         assertEquals(UpdateResult.Failed(FailureReason.Forbidden), result)
+    }
+
+    @Test
+    fun `400, 403 and 404 are permanent failures`() {
+        for (status in listOf(400, 404)) {
+            server.enqueue(MockResponse.Builder().code(status).build())
+
+            val result = runBlocking { api.getUpdated(service()) }
+
+            assertEquals(UpdateResult.Failed(FailureReason.Status(status)), result)
+            assertTrue(!UpdateRetryPolicy.shouldRetry(result, 0))
+        }
+        server.enqueue(MockResponse.Builder().code(403).build())
+
+        val forbidden = runBlocking { api.getUpdated(service()) }
+
+        assertEquals(UpdateResult.Failed(FailureReason.Forbidden), forbidden)
+        assertTrue(!UpdateRetryPolicy.shouldRetry(forbidden, 0))
+    }
+
+    @Test
+    fun `temporary statuses are reported as retryable failures`() {
+        for (status in listOf(429, 500, 502, 503, 504)) {
+            server.enqueue(MockResponse.Builder().code(status).build())
+
+            val result = runBlocking { api.getUpdated(service()) }
+
+            assertEquals(UpdateResult.Failed(FailureReason.Status(status)), result)
+            assertTrue("$status should retry", UpdateRetryPolicy.shouldRetry(result, 0))
+        }
+    }
+
+    @Test
+    fun `408 is reported as a retryable failure after the client's single transparent retry`() {
+        // OkHttp retries one 408 connection failure when the production client allows connection recovery.
+        // Two consecutive 408 responses let the second reach the update result without stubbing the client.
+        server.enqueue(MockResponse.Builder().code(408).build())
+        server.enqueue(MockResponse.Builder().code(408).build())
+
+        val result = runBlocking { api.getUpdated(service()) }
+
+        assertEquals(UpdateResult.Failed(FailureReason.Status(408)), result)
+        assertEquals(2, server.requestCount)
+        assertTrue(UpdateRetryPolicy.shouldRetry(result, 0))
+    }
+
+    @Test
+    fun `retry-after defers temporary statuses to the next cadence`() {
+        for (status in listOf(429, 503)) {
+            server.enqueue(
+                MockResponse
+                    .Builder()
+                    .code(status)
+                    .addHeader("Retry-After", "120")
+                    .build(),
+            )
+
+            val result = runBlocking { api.getUpdated(service()) }
+
+            assertEquals(UpdateResult.Failed(FailureReason.Status(status, retryAfter = true)), result)
+            assertTrue(!UpdateRetryPolicy.shouldRetry(result, 0))
+            assertTrue(!UpdateRetryPolicy.shouldRetry(result, 1))
+        }
+    }
+
+    @Test
+    fun `network failure is reported as a retryable transport failure`() {
+        val service = service()
+        server.close()
+
+        val result = runBlocking { api.getUpdated(service) }
+
+        val failure = result as UpdateResult.Failed
+        assertTrue(failure.reason is FailureReason.Exception)
+        assertTrue((failure.reason as FailureReason.Exception).exception is IOException)
+        assertTrue(UpdateRetryPolicy.shouldRetry(result, 0))
+    }
+
+    @Test
+    fun `response body read failure is reported as a retryable failure`() {
+        server.enqueue(
+            MockResponse
+                .Builder()
+                .code(200)
+                .body("partial pass bytes")
+                .onResponseBody(SocketEffect.CloseSocket())
+                .build(),
+        )
+
+        val result = runBlocking { api.getUpdated(service()) }
+
+        val failure = result as UpdateResult.Failed
+        assertTrue(failure.reason is FailureReason.Exception)
+        assertTrue(UpdateRetryPolicy.shouldRetry(result, 0))
+    }
+
+    @Test
+    fun `cancellation while reading the response body is propagated`() {
+        server.enqueue(
+            MockResponse
+                .Builder()
+                .code(200)
+                .body("delayed pass bytes")
+                .bodyDelay(5, TimeUnit.SECONDS)
+                .build(),
+        )
+        var returned: UpdateResult? = null
+        runBlocking {
+            val job =
+                launch(Dispatchers.IO) {
+                    returned = api.getUpdated(service())
+                }
+            assertNotNull(server.takeRequest(2, TimeUnit.SECONDS))
+            delay(100)
+            job.cancel()
+            job.join()
+        }
+
+        assertNull(returned)
     }
 }

@@ -37,6 +37,7 @@ sealed class FailureReason(
 
     data class Status(
         val status: Int,
+        val retryAfter: Boolean = false,
     ) : FailureReason(R.string.status_code),
         Detailed
 

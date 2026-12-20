@@ -20,6 +20,9 @@ import io.ktor.http.HttpMethod
 import io.ktor.http.URLBuilder
 import io.ktor.http.contentType
 import io.ktor.http.takeFrom
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.io.IOException
 import nz.eloque.foss_wallet.model.PassWebService
 import org.json.JSONObject
@@ -67,17 +70,27 @@ class PassbookApi(
 
     private suspend fun fetch(service: PassWebService): FetchOutcome {
         val url = service.apiUrl("passes/${service.passTypeIdentifier}/${service.serialNumber}")
-        val response =
-            try {
-                getFollowingRedirects(url, service.authToken)
-            } catch (e: IOException) {
-                if (e is HttpRequestTimeoutException || e is ConnectTimeoutException || e is SocketTimeoutException) {
-                    Log.i(TAG, "Timeout while connecting to pass api at $url", e)
-                    return FetchOutcome.Result(UpdateResult.Failed(FailureReason.Timeout))
-                }
-                Log.i(TAG, "Failed to connect to pass api at $url", e)
-                return FetchOutcome.Result(UpdateResult.Failed(FailureReason.Exception(e)))
+        return try {
+            fetchResponse(url, service.authToken)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: IOException) {
+            currentCoroutineContext().ensureActive()
+            if (e is HttpRequestTimeoutException || e is ConnectTimeoutException || e is SocketTimeoutException) {
+                Log.i(TAG, "Timed out reaching pass api")
+                FetchOutcome.Result(UpdateResult.Failed(FailureReason.Timeout))
+            } else {
+                Log.i(TAG, "Failed to reach pass api")
+                FetchOutcome.Result(UpdateResult.Failed(FailureReason.Exception(e)))
             }
+        }
+    }
+
+    private suspend fun fetchResponse(
+        url: String,
+        authToken: String,
+    ): FetchOutcome {
+        val response = getFollowingRedirects(url, authToken)
         return when (val status = response.status.value) {
             204 -> {
                 FetchOutcome.NeedsRegistration
@@ -101,7 +114,8 @@ class PassbookApi(
             }
 
             else -> {
-                FetchOutcome.Result(UpdateResult.Failed(FailureReason.Status(status)))
+                val retryAfter = response.headers[HttpHeaders.RetryAfter] != null
+                FetchOutcome.Result(UpdateResult.Failed(FailureReason.Status(status, retryAfter)))
             }
         }
     }
@@ -140,7 +154,10 @@ class PassbookApi(
             (response.status.value in successCodes).also { success ->
                 if (!success) Log.i(TAG, "${method.value} $url returned ${response.status.value}")
             }
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: IOException) {
+            currentCoroutineContext().ensureActive()
             Log.i(TAG, "${method.value} $url failed", e)
             false
         }
