@@ -40,6 +40,7 @@ import nz.eloque.compose_kit.settings.SettingsSwitch
 import nz.eloque.compose_kit.settings.SettingsTextField
 import nz.eloque.foss_wallet.R
 import nz.eloque.foss_wallet.persistence.BarcodePosition
+import nz.eloque.foss_wallet.persistence.MIN_SYNC_INTERVAL_MINUTES
 import nz.eloque.foss_wallet.share.BundleShareResult
 import nz.eloque.foss_wallet.share.share
 import kotlin.time.DurationUnit
@@ -81,12 +82,11 @@ fun SettingsView(settingsViewModel: SettingsViewModel) {
                     settings.value.syncInterval.inWholeMinutes
                         .toString(),
                 imageVector = Icons.Default.Update,
-                inputValidator = { isNaturalNumber(it) },
+                inputValidator = { syncIntervalMinutes(it) != null },
                 onSubmit = {
+                    val minutes = syncIntervalMinutes(it) ?: return@SettingsTextField
                     coroutineScope.launch(Dispatchers.IO) {
-                        settingsViewModel.setSyncInterval(
-                            Integer.parseInt(it).toDuration(DurationUnit.MINUTES),
-                        )
+                        settingsViewModel.setSyncInterval(minutes.toDuration(DurationUnit.MINUTES))
                     }
                 },
                 enabled = settings.value.enableSync,
@@ -173,10 +173,4 @@ fun SettingsView(settingsViewModel: SettingsViewModel) {
     }
 }
 
-private fun isNaturalNumber(value: String): Boolean =
-    try {
-        val representation = Integer.parseInt(value)
-        representation > 0
-    } catch (_: NumberFormatException) {
-        false
-    }
+private fun syncIntervalMinutes(value: String): Int? = value.trim().toIntOrNull()?.takeIf { it >= MIN_SYNC_INTERVAL_MINUTES }

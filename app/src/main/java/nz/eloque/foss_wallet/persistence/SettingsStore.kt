@@ -12,6 +12,8 @@ import kotlin.time.Duration
 import kotlin.time.DurationUnit
 import kotlin.time.toDuration
 
+internal const val MIN_SYNC_INTERVAL_MINUTES = 15L
+
 private const val SYNC_INTERVAL = "syncInterval"
 private const val SYNC_ENABLED = "syncEnabled"
 private const val BARCODE_POSITION = "barcodePosition"
@@ -20,6 +22,7 @@ private const val FULLSCREEN_ONLY_BRIGHTNESS = "fullscreenOnlyBrightness"
 private const val SORT_OPTION = "walletViewSortOption"
 private const val DELETE_CONFIRMATION_ENABLED = "deleteConfirmationEnabled"
 private const val BACKFILLED_PARSER_VERSION = "backfilledParserVersion"
+private const val SCHEDULING_VERSION = "schedulingVersion"
 
 sealed class BarcodePosition(
     val alignment: Alignment,
@@ -56,6 +59,10 @@ class SettingsStore
 
         fun setBackfilledParserVersion(version: Int) = prefs.edit { putInt(BACKFILLED_PARSER_VERSION, version) }
 
+        fun schedulingVersion(): Int = prefs.getInt(SCHEDULING_VERSION, 0)
+
+        fun setSchedulingVersion(version: Int) = prefs.edit { putInt(SCHEDULING_VERSION, version) }
+
         fun enableSync(enabled: Boolean) = prefs.edit { putBoolean(SYNC_ENABLED, enabled) }
 
         fun increasePassViewBrightness(): Boolean = prefs.getBoolean(PASS_VIEW_BRIGHTNESS, false)
@@ -68,12 +75,12 @@ class SettingsStore
 
         fun syncInterval(): Duration {
             val amount = prefs.getLong(SYNC_INTERVAL, 60)
-            return amount.toDuration(DurationUnit.MINUTES)
+            return amount.coerceAtLeast(MIN_SYNC_INTERVAL_MINUTES).toDuration(DurationUnit.MINUTES)
         }
 
         fun setSyncInterval(duration: Duration) =
             prefs.edit {
-                putLong(SYNC_INTERVAL, duration.toLong(DurationUnit.MINUTES))
+                putLong(SYNC_INTERVAL, duration.inWholeMinutes.coerceAtLeast(MIN_SYNC_INTERVAL_MINUTES))
             }
 
         fun barcodePosition(): BarcodePosition = BarcodePosition.of(prefs.getString(BARCODE_POSITION, BarcodePosition.Center.key)!!)
