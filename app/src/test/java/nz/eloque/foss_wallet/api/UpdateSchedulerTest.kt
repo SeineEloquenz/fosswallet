@@ -180,7 +180,13 @@ class UpdateSchedulerTest {
     @Test
     fun `reconcile keeps fixed mode eligibility for archived or expired updatable passes`() {
         settings.enableSync(true)
-        val expired = updatablePass.copy(voided = true, expirationDate = java.time.Instant.EPOCH.atZone(java.time.ZoneOffset.UTC))
+        val expired =
+            updatablePass.copy(
+                voided = true,
+                expirationDate =
+                    java.time.Instant.EPOCH
+                        .atZone(java.time.ZoneOffset.UTC),
+            )
         scheduler.reconcileUpdate(expired)
 
         val arguments = enqueued().single().arguments

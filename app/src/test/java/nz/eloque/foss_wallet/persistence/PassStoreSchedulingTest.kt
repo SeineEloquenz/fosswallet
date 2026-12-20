@@ -109,8 +109,7 @@ class PassStoreSchedulingTest {
     private fun canceled(manager: WorkManager = workManager) =
         mockingDetails(manager).invocations.filter { it.method.name == "cancelUniqueWork" }
 
-    private fun notifications() =
-        mockingDetails(notificationService).invocations.filter { it.method.name == "post" }
+    private fun notifications() = mockingDetails(notificationService).invocations.filter { it.method.name == "post" }
 
     private fun pass(
         id: String,
@@ -157,12 +156,12 @@ class PassStoreSchedulingTest {
                 .put("description", "Example")
                 .put("organizationName", "Org")
                 .put("serialNumber", serialNumber)
+                .put("passTypeIdentifier", "pass.type")
                 .put("eventTicket", JSONObject().put("primaryFields", JSONArray().put(field)))
         if (webServiceUrl != null) {
             passJson
                 .put("webServiceURL", webServiceUrl)
                 .put("authenticationToken", "token")
-                .put("passTypeIdentifier", "pass.type")
         }
         val bytes = ByteArrayOutputStream()
         ZipOutputStream(bytes).use { zip ->
@@ -178,7 +177,12 @@ class PassStoreSchedulingTest {
         id: String,
     ): Pass = PassLoader(PassParser()).load(bytes, id, addedAt, deviceId).pass.pass
 
-    private fun balanceOf(pass: Pass): String = pass.primaryFields.first().content.prettyPrint()
+    private fun balanceOf(pass: Pass): String =
+        pass
+            .primaryFields
+            .first()
+            .content
+            .prettyPrint()
 
     @Test
     fun `reimport keeps healthy schedule without replacing it`() =
@@ -218,7 +222,15 @@ class PassStoreSchedulingTest {
             passStore.add(loadResult(original))
             assertTrue(enqueued().isEmpty())
 
-            passStore.add(loadResult(original.copy(webServiceUrl = "https://example.com", authToken = "token", passTypeIdentifier = "pass.type")))
+            passStore.add(
+                loadResult(
+                    original.copy(
+                        webServiceUrl = "https://example.com",
+                        authToken = "token",
+                        passTypeIdentifier = "pass.type",
+                    ),
+                ),
+            )
 
             val call = enqueued().single()
             assertEquals(original.id, call.arguments[0])
@@ -250,7 +262,13 @@ class PassStoreSchedulingTest {
                 settings.enableSync(true)
                 scheduler.scheduleUpdate(oldPass)
                 clearInvocations(workManager)
-                server.enqueue(MockResponse.Builder().code(200).body(Buffer().write(pkpass("serial-keep", serviceUrl, "20"))).build())
+                server.enqueue(
+                    MockResponse
+                        .Builder()
+                        .code(200)
+                        .body(Buffer().write(pkpass("serial-keep", serviceUrl, "20")))
+                        .build(),
+                )
 
                 val result = store(api = PassbookApi()).update(oldPass)
 
@@ -303,13 +321,33 @@ class PassStoreSchedulingTest {
                     )
                 val customScheduler = UpdateScheduler(passRepository, settings) { manager }
                 val customStore = store(api = PassbookApi(), notifications = notifications, updateScheduler = customScheduler)
-                server.enqueue(MockResponse.Builder().code(200).body(Buffer().write(pkpass("serial-cancel", null, "20"))).build())
+                server.enqueue(
+                    MockResponse
+                        .Builder()
+                        .code(200)
+                        .body(Buffer().write(pkpass("serial-cancel", null, "20")))
+                        .build(),
+                )
 
                 val result = customStore.update(oldPass)
 
                 assertTrue(result is UpdateResult.Success)
-                assertFalse(db.passDao().findById(oldPass.id)!!.pass.updatable())
-                assertEquals("20", balanceOf(db.passDao().findById(oldPass.id)!!.pass))
+                assertFalse(
+                    db
+                        .passDao()
+                        .findById(oldPass.id)!!
+                        .pass
+                        .updatable(),
+                )
+                assertEquals(
+                    "20",
+                    balanceOf(
+                        db
+                            .passDao()
+                            .findById(oldPass.id)!!
+                            .pass,
+                    ),
+                )
                 assertEquals(listOf("notify:Balance changed", "cancel:${oldPass.id}"), events)
             } finally {
                 server.close()
@@ -326,7 +364,13 @@ class PassStoreSchedulingTest {
                 val oldPass = parse(pkpass("serial-manual", serviceUrl, "10"), "update-manual")
                 passRepository.insert(oldPass, PassImages(emptyMap()), null)
                 settings.enableSync(false)
-                server.enqueue(MockResponse.Builder().code(200).body(Buffer().write(pkpass("serial-manual", serviceUrl, "20"))).build())
+                server.enqueue(
+                    MockResponse
+                        .Builder()
+                        .code(200)
+                        .body(Buffer().write(pkpass("serial-manual", serviceUrl, "20")))
+                        .build(),
+                )
 
                 val result = store(api = PassbookApi()).update(oldPass)
 

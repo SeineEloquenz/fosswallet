@@ -30,8 +30,10 @@ import nz.eloque.foss_wallet.parsing.PassParser
 import nz.eloque.foss_wallet.persistence.loader.InvalidInputException
 import nz.eloque.foss_wallet.persistence.loader.InvalidPassException
 import nz.eloque.foss_wallet.persistence.loader.Loader
+import nz.eloque.foss_wallet.persistence.loader.PassLoadLimits
 import nz.eloque.foss_wallet.persistence.loader.PassLoadResult
 import nz.eloque.foss_wallet.persistence.loader.PassLoader
+import nz.eloque.foss_wallet.persistence.loader.PassUpdateValidation
 import nz.eloque.foss_wallet.persistence.localization.PassLocalizationRepository
 import nz.eloque.foss_wallet.persistence.pass.PassRepository
 import nz.eloque.foss_wallet.shortcut.ShortcutService
@@ -115,7 +117,16 @@ class PassStore
             if (updated !is UpdateResult.Success || updated.content !is UpdateContent.Downloaded) return updated
             val loadResult =
                 try {
-                    PassLoader(PassParser()).load(updated.content.bytes, passId, pass.addedAt, pass.deviceId)
+                    val loaded =
+                        PassLoader(PassParser()).load(
+                            bytes = updated.content.bytes,
+                            resultingId = passId,
+                            addedAt = pass.addedAt,
+                            deviceId = pass.deviceId,
+                            limits = PassLoadLimits.UPDATE,
+                        )
+                    PassUpdateValidation.requireMatchingIdentity(pass, loaded.pass.pass)
+                    loaded
                 } catch (e: InvalidPassException) {
                     return UpdateResult.Failed(FailureReason.Exception(e))
                 }

@@ -94,7 +94,8 @@ class UpdateWorkerTest {
     }
 
     private fun canceledWorkIds(manager: WorkManager): List<UUID> =
-        mockingDetails(manager).invocations
+        mockingDetails(manager)
+            .invocations
             .filter { it.method.name == "cancelWorkById" }
             .map { it.arguments[0] as UUID }
 
@@ -421,7 +422,13 @@ class UpdateWorkerTest {
         val server = MockWebServer()
         server.start()
         try {
-            server.enqueue(MockResponse.Builder().code(200).body("not a pkpass").build())
+            server.enqueue(
+                MockResponse
+                    .Builder()
+                    .code(200)
+                    .body("not a pkpass")
+                    .build(),
+            )
             val api = PassbookApi()
             val storedPass =
                 pass.copy(

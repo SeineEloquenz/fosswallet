@@ -161,11 +161,9 @@ class PassStoreUpdateConcurrencyTest {
             },
         )
 
-    private fun enqueued() =
-        mockingDetails(workManager).invocations.filter { it.method.name == "enqueueUniquePeriodicWork" }
+    private fun enqueued() = mockingDetails(workManager).invocations.filter { it.method.name == "enqueueUniquePeriodicWork" }
 
-    private fun canceled() =
-        mockingDetails(workManager).invocations.filter { it.method.name == "cancelUniqueWork" }
+    private fun canceled() = mockingDetails(workManager).invocations.filter { it.method.name == "cancelUniqueWork" }
 
     private fun pkpass(
         serialNumber: String,
@@ -208,7 +206,12 @@ class PassStoreUpdateConcurrencyTest {
         deviceId: UUID = this.deviceId,
     ): Pass = PassLoader(PassParser()).load(bytes, id, addedAt, deviceId).pass.pass
 
-    private fun balanceOf(pass: Pass): String = pass.primaryFields.first().content.prettyPrint()
+    private fun balanceOf(pass: Pass): String =
+        pass
+            .primaryFields
+            .first()
+            .content
+            .prettyPrint()
 
     private fun successfulPass(result: UpdateResult): Pass {
         assertTrue("expected success but was $result", result is UpdateResult.Success)
@@ -306,8 +309,21 @@ class PassStoreUpdateConcurrencyTest {
             assertEquals("20", balanceOf(successfulPass(secondResult)))
             assertEquals(1, fetchCount.get())
             assertEquals("20", balanceOf(db.passDao().findById(id)!!.pass))
-            assertEquals(addedAt, db.passDao().findById(id)!!.pass.addedAt)
-            assertTrue(db.passDao().findById(id)!!.metadata.updatedAt != null)
+            assertEquals(
+                addedAt,
+                db
+                    .passDao()
+                    .findById(id)!!
+                    .pass
+                    .addedAt,
+            )
+            assertTrue(
+                db
+                    .passDao()
+                    .findById(id)!!
+                    .metadata
+                    .updatedAt != null,
+            )
             assertEquals(listOf("Balance changed"), notificationMessages.toList())
             assertEquals(1, enqueued().size)
             assertEquals(id, enqueued().single().arguments[0])

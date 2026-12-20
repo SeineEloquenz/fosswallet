@@ -8,8 +8,12 @@ import mockwebserver3.MockResponse
 import mockwebserver3.MockWebServer
 import mockwebserver3.SocketEffect
 import nz.eloque.foss_wallet.model.PassWebService
+import nz.eloque.foss_wallet.persistence.loader.InvalidInputException
+import nz.eloque.foss_wallet.persistence.loader.PassUpdateLimits
+import okio.Buffer
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -81,6 +85,50 @@ class PassbookApiTest {
 
         val content = (result as UpdateResult.Success).content as UpdateContent.Downloaded
         assertEquals("pkpass bytes", content.bytes.decodeToString())
+    }
+
+    private fun assertNonRetryableInvalidSize(result: UpdateResult) {
+        val failure = result as UpdateResult.Failed
+        val reason = failure.reason as FailureReason.Exception
+        assertTrue(reason.exception is InvalidInputException || reason.exception.cause is InvalidInputException)
+        assertFalse(UpdateRetryPolicy.shouldRetry(result, 0))
+    }
+
+    @Test
+    fun `oversized response with content length is rejected while streaming`() {
+        val payload = ByteArray(PassUpdateLimits.MAX_DOWNLOAD_BYTES.toInt() + 1)
+        server.enqueue(
+            MockResponse
+                .Builder()
+                .code(200)
+                .body(Buffer().write(payload))
+                .build(),
+        )
+        server.enqueue(MockResponse.Builder().code(304).build())
+
+        val result = runBlocking { api.getUpdated(service()) }
+        val next = runBlocking { api.getUpdated(service()) }
+
+        assertNonRetryableInvalidSize(result)
+        assertEquals(UpdateResult.NotUpdated, next)
+        assertEquals(2, server.requestCount)
+    }
+
+    @Test
+    fun `oversized chunked response is rejected while streaming`() {
+        val payload = ByteArray(PassUpdateLimits.MAX_DOWNLOAD_BYTES.toInt() + 1)
+        server.enqueue(
+            MockResponse
+                .Builder()
+                .code(200)
+                .chunkedBody(Buffer().write(payload), 4096)
+                .build(),
+        )
+
+        val result = runBlocking { api.getUpdated(service()) }
+
+        assertNonRetryableInvalidSize(result)
+        assertEquals(1, server.requestCount)
     }
 
     @Test
