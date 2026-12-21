@@ -1,0 +1,5 @@
+Lägg till en knapp för att ta bort kort i kortvyn
+Lägg till en rullgardinsmeny för åtgärder i kortvyn
+Lägg till stöd för att arkivera kort
+Rätta en krasch när kalender- eller platsknappen trycks in utan att ett lämpligt program är installerat
+Rätta felaktig standardtid för evenemangets slut

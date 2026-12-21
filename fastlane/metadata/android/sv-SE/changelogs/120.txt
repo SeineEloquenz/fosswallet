@@ -1,0 +1,4 @@
+Acceptera användarinstallerade CA-certifikat
+Lokalisera streckkodernas alternativtexter
+Lägg till fler delningsmål
+Rätta ljusstyrkan vid svepning mellan kort

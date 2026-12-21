@@ -1,0 +1,3 @@
+Uppdaterade översättningar
+Bygg mot Android 16 SDK
+Lägg till stöd för programspecifika språk

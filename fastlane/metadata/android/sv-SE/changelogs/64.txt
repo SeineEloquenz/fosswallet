@@ -1,0 +1,3 @@
+Slutför hebreisk översättning
+Uppdatera översättningar
+Förbättra stödet för höger-till-vänster-språk

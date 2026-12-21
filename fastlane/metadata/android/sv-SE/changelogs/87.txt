@@ -1,0 +1,4 @@
+Förbättra streckkodsvalideringen när kort skapas
+Lägg till turkisk översättning
+Uppdatera översättningar
+Rätta att vissa streckkoder inte visades

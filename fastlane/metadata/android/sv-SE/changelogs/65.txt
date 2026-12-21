@@ -1,0 +1,1 @@
+Återgå till en äldre version av ZXing-beroendet för att förhoppningsvis rätta problem med Aztec-koder

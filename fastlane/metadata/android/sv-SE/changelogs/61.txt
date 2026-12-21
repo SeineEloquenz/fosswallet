@@ -1,0 +1,5 @@
+Lägg till delvis kinesisk översättning
+Uppdatera översättningar
+Tillåt tomma etiketter för kortfält
+Uppdaterad licensikon
+Visa streckkoden med den kodning som anges i kortet

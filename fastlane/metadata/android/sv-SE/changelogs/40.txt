@@ -1,0 +1,8 @@
+Visa HTML i kortfält
+Visa verktygstips när pekaren hålls över förkortad text
+Lägg till en generell ombordstigningskortsvy när flygbolagets stil inte passar
+Visa datumfält och valuta korrekt
+Rätta en krasch vid inläsning av vissa streckkoder på grund av felaktig steglängdsberäkning
+Rätta en krasch vid import av en tom passbook-fil
+Rätta att ovanliga leverantörskort betraktades som dubbletter trots att de inte är det (id-beräkningen har ändrats, så vissa kort kan läggas till igen)
+Uppdatera beroenden

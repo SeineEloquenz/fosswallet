@@ -1,0 +1,3 @@
+Lägg till italiensk översättning
+Uppdatera tysk översättning
+Lägg till möjlighet att skapa genvägar på startskärmen för enskilda kort

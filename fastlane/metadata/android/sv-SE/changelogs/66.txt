@@ -1,0 +1,4 @@
+Förbättra inställningarnas gränssnitt
+Lägg till en inställning för högre ljusstyrka i kortvyn
+Uppdatera översättningar
+Rätta att skuggor klipptes i plånboksvyn

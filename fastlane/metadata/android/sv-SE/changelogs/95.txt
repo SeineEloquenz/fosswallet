@@ -1,0 +1,4 @@
+Färgens hexadecimala värde visas nu med fast teckenbredd när kort skapas
+Ta bort alfakanalen från färgens hexadecimala värde när kort skapas
+Spara valt sorteringsalternativ
+Visa ett meddelandefält om inget kart- eller kalenderprogram är installerat

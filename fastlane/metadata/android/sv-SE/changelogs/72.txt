@@ -1,0 +1,4 @@
+Lägg till stöd för .pkpasses-filer
+Lägg till export av alla kort i inställningarna
+Lägg till sorteringsalternativ för kortlistan (tills vidare tilläggstid, senaste relevanta datum och äldsta relevanta datum)
+Uppdatera översättningar

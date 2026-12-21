@@ -1,0 +1,4 @@
+Lägg till nederländsk översättning
+Förbättra informationen om varför kortuppdateringar misslyckas
+Uppdatera översättningar
+Rätta en krasch när detaljer om en misslyckad kortuppdatering visas

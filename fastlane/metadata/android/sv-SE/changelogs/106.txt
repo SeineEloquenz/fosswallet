@@ -1,0 +1,2 @@
+Lägg till integrering med Gadgetbridge
+Obs! Detta kräver Gadgetbridge >0.90

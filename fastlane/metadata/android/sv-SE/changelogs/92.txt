@@ -1,0 +1,3 @@
+Ge stöd för taggar på kort
+Strukturera om gränssnittet för sökning och filtrering
+Rätta ett fel som gjorde att sökfältet försvann tills programmet startades om

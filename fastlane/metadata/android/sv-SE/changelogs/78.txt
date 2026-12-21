@@ -1,0 +1,2 @@
+Rätta felaktiga marginaler på vissa skärmar
+Rätta att sorteringsalternativen inte sparades korrekt
