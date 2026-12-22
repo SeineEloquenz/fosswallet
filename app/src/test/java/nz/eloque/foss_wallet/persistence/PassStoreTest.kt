@@ -7,6 +7,8 @@ import androidx.sqlite.driver.AndroidSQLiteDriver
 import androidx.test.core.app.ApplicationProvider
 import kotlinx.coroutines.test.runTest
 import nz.eloque.foss_wallet.api.PassbookApi
+import nz.eloque.foss_wallet.api.UpdateContent
+import nz.eloque.foss_wallet.api.UpdateResult
 import nz.eloque.foss_wallet.api.UpdateScheduler
 import nz.eloque.foss_wallet.model.Pass
 import nz.eloque.foss_wallet.model.PassMetadata
@@ -27,6 +29,7 @@ import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.mockito.Mockito.mock
+import org.mockito.Mockito.verify
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import java.io.ByteArrayOutputStream
@@ -37,10 +40,12 @@ import java.util.zip.ZipOutputStream
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34])
-class BackfillTest {
+class PassStoreTest {
     private val context = ApplicationProvider.getApplicationContext<Context>()
     private val addedAt = Instant.parse("2025-06-01T12:00:00Z")
     private val deviceId = UUID.fromString("00000000-0000-0000-0000-000000000001")
+
+    private val updateScheduler = mock(UpdateScheduler::class.java)
 
     private lateinit var db: WalletDb
     private lateinit var passRepository: PassRepository
@@ -63,9 +68,9 @@ class BackfillTest {
                 mock(NotificationService::class.java),
                 passRepository,
                 PassLocalizationRepository(db.localizationDao()),
-                mock(UpdateScheduler::class.java),
+                updateScheduler,
                 mock(ShortcutService::class.java),
-                mock(PassbookApi::class.java),
+                mock(PassbookApi::class.java) { UpdateResult.Success(UpdateContent.Downloaded(pkpass())) },
             )
     }
 
@@ -117,6 +122,17 @@ class BackfillTest {
 
             assertEquals(created, db.passDao().findById("created")!!.pass)
             assertNull(created.originalPassFile(context))
+        }
+
+    @Test
+    fun `cancels updates once an update removes the web service`() =
+        runTest {
+            val stored = PassLoader(PassParser()).load(pkpass(), "stored", addedAt, deviceId).pass.pass
+            val pass = stored.copy(webServiceUrl = "https://example.com", authToken = "token", passTypeIdentifier = "pass.example")
+
+            passStore.update(pass)
+
+            verify(updateScheduler).cancelUpdate(pass)
         }
 
     private fun pkpass(): ByteArray {
