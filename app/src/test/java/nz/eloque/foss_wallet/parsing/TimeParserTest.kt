@@ -105,7 +105,7 @@ class TimeParserTest {
             for (style in FormatStyle.entries) {
                 assertTrue(PassContent.Date(value, style, false).prettyPrint().isNotBlank())
                 assertTrue(PassContent.Time(value, style, false).prettyPrint().isNotBlank())
-                assertTrue(PassContent.DateTime(value, style, false).prettyPrint().isNotBlank())
+                assertTrue(PassContent.DateTime(value, style, style, false).prettyPrint().isNotBlank())
             }
         }
     }
@@ -122,7 +122,7 @@ class TimeParserTest {
             listOf(
                 PassContent.Date(TimeParser.parse("2013-04-24T10:00-05:00"), FormatStyle.MEDIUM, false),
                 PassContent.Time(TimeParser.parse("2013-04-24T10:00:00.5Z"), FormatStyle.SHORT, false),
-                PassContent.DateTime(PassDateTime.Floating(LocalDateTime.of(2024, 1, 2, 3, 4)), FormatStyle.FULL, false),
+                PassContent.DateTime(PassDateTime.Floating(LocalDateTime.of(2024, 1, 2, 3, 4)), FormatStyle.FULL, FormatStyle.SHORT, false),
             )
         cases.forEach { assertEquals(it, PassContent.deserialize(it.serialize())) }
     }
@@ -134,5 +134,27 @@ class TimeParserTest {
 
         val absolute = PassContent.Date(TimeParser.parse("2013-04-24T10:00-05:00"), FormatStyle.MEDIUM, false)
         assertEquals("${PassContent.DATE}|2013-04-24T10:00-05:00|MEDIUM|false", absolute.serialize())
+    }
+
+    @Test
+    fun `date and time styles are kept separately`() {
+        val field =
+            JSONObject(
+                """{"key":"start","value":"2026-06-13T19:30+02:00","dateStyle":"PKDateStyleMedium","timeStyle":"PKDateStyleShort"}""",
+            )
+        val content = FieldParser.parse(field).content as PassContent.DateTime
+
+        assertEquals(FormatStyle.MEDIUM, content.dateStyle)
+        assertEquals(FormatStyle.SHORT, content.timeStyle)
+    }
+
+    @Test
+    fun `persisted date times without a time style use the date style for both`() {
+        val content = PassContent.deserialize("${PassContent.DATE_TIME}|2013-04-24T10:00-05:00|SHORT|false")
+
+        assertEquals(
+            PassContent.DateTime(TimeParser.parse("2013-04-24T10:00-05:00"), FormatStyle.SHORT, FormatStyle.SHORT, false),
+            content,
+        )
     }
 }

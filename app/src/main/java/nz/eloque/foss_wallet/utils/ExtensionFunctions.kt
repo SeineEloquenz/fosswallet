@@ -3,7 +3,6 @@ package nz.eloque.foss_wallet.utils
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.drawable.Drawable
-import android.text.format.DateUtils
 import android.webkit.MimeTypeMap
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.runtime.Composable
@@ -14,7 +13,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.Color
 import androidx.core.graphics.createBitmap
-import nz.eloque.foss_wallet.model.field.PassDateTime
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.ByteArrayOutputStream
@@ -46,33 +44,7 @@ fun JSONArray.forEach(action: (JSONObject) -> Unit) {
     }
 }
 
-fun PassDateTime.prettyDateTime(
-    style: FormatStyle = FormatStyle.SHORT,
-    isRelative: Boolean = false,
-): String = this.pretty(DateTimeFormatter.ofLocalizedDateTime(style), isRelative)
-
-fun PassDateTime.prettyDate(
-    style: FormatStyle = FormatStyle.SHORT,
-    isRelative: Boolean = false,
-): String = this.pretty(DateTimeFormatter.ofLocalizedDate(style), isRelative)
-
-fun PassDateTime.prettyTime(
-    style: FormatStyle = FormatStyle.SHORT,
-    isRelative: Boolean = false,
-): String = this.pretty(DateTimeFormatter.ofLocalizedTime(style), isRelative)
-
-private fun PassDateTime.pretty(
-    formatter: DateTimeFormatter,
-    isRelative: Boolean = false,
-): String {
-    val zone = ZoneId.systemDefault()
-    if (isRelative) {
-        return DateUtils.getRelativeTimeSpanString(this.toInstant(zone).toEpochMilli()).toString()
-    }
-    return this.zonedAt(zone).format(formatter)
-}
-
-fun ZonedDateTime.prettyDate(style: FormatStyle = FormatStyle.SHORT): String =
+fun ZonedDateTime.prettyDate(style: FormatStyle): String =
     this.withZoneSameInstant(ZoneId.systemDefault()).format(DateTimeFormatter.ofLocalizedDate(style))
 
 fun ZonedDateTime.prettyDateTime(style: FormatStyle = FormatStyle.SHORT): String =

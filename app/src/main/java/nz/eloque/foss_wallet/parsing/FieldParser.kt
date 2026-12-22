@@ -25,52 +25,13 @@ object FieldParser {
             }
         val changeMessage = if (field.has("changeMessage")) field.getString("changeMessage") else null
 
-        val parsedDate =
-            if (field.hasDateStyle() || field.hasTimeStyle()) {
-                TimeParser.parseOrNull(value)?.let { if (field.ignoresTimezone()) it.ignoringTimeZone() else it }
-            } else {
-                null
-            }
-
         val numberStyle = field.stringOrNull("numberStyle")?.let { NumberStyle.fromJson(it) }
 
         val content =
             when {
-                field.has("currencyCode") -> {
-                    PassContent.Currency(value, field.getString("currencyCode"))
-                }
-
-                numberStyle != null && value.toBigDecimalOrNull() != null -> {
-                    PassContent.Numeric(value, numberStyle)
-                }
-
-                parsedDate == null -> {
-                    PassContent.Plain(value)
-                }
-
-                field.hasDateStyle() && field.hasTimeStyle() -> {
-                    PassContent.DateTime(
-                        parsedDate,
-                        chooseBetter(field.getDateStyle(), field.getTimeStyle()),
-                        field.isRelative(),
-                    )
-                }
-
-                field.hasDateStyle() -> {
-                    PassContent.Date(
-                        parsedDate,
-                        field.getDateStyle(),
-                        field.isRelative(),
-                    )
-                }
-
-                else -> {
-                    PassContent.Time(
-                        parsedDate,
-                        field.getTimeStyle(),
-                        field.isRelative(),
-                    )
-                }
+                field.has("currencyCode") -> PassContent.Currency(value, field.getString("currencyCode"))
+                numberStyle != null && value.toBigDecimalOrNull() != null -> PassContent.Numeric(value, numberStyle)
+                else -> field.temporalOrNull(value) ?: PassContent.Plain(value)
             }
 
         return PassField(
@@ -84,31 +45,27 @@ object FieldParser {
         )
     }
 
-    private fun String.toFormatStyle(): FormatStyle =
-        when (this) {
+    private fun JSONObject.temporalOrNull(value: String): PassContent.Temporal? {
+        val dateStyle = styleOrNull("dateStyle")
+        val timeStyle = styleOrNull("timeStyle")
+        val parsed = TimeParser.parseOrNull(value) ?: return null
+        val dateTime = if (optBoolean("ignoresTimeZone")) parsed.ignoringTimeZone() else parsed
+        val isRelative = optBoolean("isRelative")
+
+        return when {
+            dateStyle != null && timeStyle != null -> PassContent.DateTime(dateTime, dateStyle, timeStyle, isRelative)
+            dateStyle != null -> PassContent.Date(dateTime, dateStyle, isRelative)
+            timeStyle != null -> PassContent.Time(dateTime, timeStyle, isRelative)
+            else -> null
+        }
+    }
+
+    private fun JSONObject.styleOrNull(key: String): FormatStyle? =
+        when (stringOrNull(key)) {
+            null, "PKDateStyleNone" -> null
             "PKDateStyleShort" -> FormatStyle.SHORT
-            "PKDateStyleMedium" -> FormatStyle.MEDIUM
             "PKDateStyleLong" -> FormatStyle.LONG
             "PKDateStyleFull" -> FormatStyle.FULL
-            else -> FormatStyle.FULL
+            else -> FormatStyle.MEDIUM
         }
-
-    private fun JSONObject.hasDateStyle() = hasStyle("dateStyle")
-
-    private fun JSONObject.hasTimeStyle() = hasStyle("timeStyle")
-
-    private fun JSONObject.getDateStyle() = getString("dateStyle").toFormatStyle()
-
-    private fun JSONObject.getTimeStyle() = getString("timeStyle").toFormatStyle()
-
-    private fun JSONObject.ignoresTimezone() = optBoolean("ignoresTimeZone")
-
-    private fun JSONObject.isRelative() = optBoolean("isRelative")
-
-    private fun JSONObject.hasStyle(key: String): Boolean = this.has(key) && this.getString(key) != "PKDateStyleNone"
-
-    private fun chooseBetter(
-        left: FormatStyle,
-        right: FormatStyle,
-    ): FormatStyle = if (left.ordinal >= right.ordinal) left else right
 }

@@ -276,6 +276,6 @@ class PassParser(
         private const val TAG = "PassParser"
 
         /** Bump when the parser reads new data, so stored passes are re-parsed from their originals on the next start. */
-        const val VERSION = 1
+        const val VERSION = 2
     }
 }

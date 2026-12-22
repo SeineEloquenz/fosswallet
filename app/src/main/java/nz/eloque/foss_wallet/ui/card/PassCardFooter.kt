@@ -32,6 +32,7 @@ import nz.eloque.foss_wallet.ui.components.CalendarButton
 import nz.eloque.foss_wallet.ui.components.LocationButton
 import nz.eloque.foss_wallet.ui.components.tag.TagChooser
 import nz.eloque.foss_wallet.utils.prettyDate
+import java.time.format.FormatStyle
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -64,7 +65,7 @@ fun PassCardFooter(
             )
             if (showDates) {
                 Text(
-                    text = interval.startDate.prettyDate(),
+                    text = interval.startDate.prettyDate(FormatStyle.MEDIUM),
                 )
             }
         } else if (pass.relevantDates.any { it is PassRelevantDate.Date }) {
@@ -77,7 +78,7 @@ fun PassCardFooter(
             )
             if (showDates) {
                 Text(
-                    text = date.date.prettyDate(),
+                    text = date.date.prettyDate(FormatStyle.MEDIUM),
                 )
             }
         }
