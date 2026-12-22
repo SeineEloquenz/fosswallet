@@ -51,7 +51,8 @@ object FieldParser {
                 field.hasDateStyle() && field.hasTimeStyle() -> {
                     PassContent.DateTime(
                         parsedDate,
-                        chooseBetter(field.getDateStyle(), field.getTimeStyle()),
+                        field.getDateStyle(),
+                        field.getTimeStyle(),
                         field.isRelative(),
                     )
                 }
@@ -106,9 +107,4 @@ object FieldParser {
     private fun JSONObject.isRelative() = optBoolean("isRelative")
 
     private fun JSONObject.hasStyle(key: String): Boolean = this.has(key) && this.getString(key) != "PKDateStyleNone"
-
-    private fun chooseBetter(
-        left: FormatStyle,
-        right: FormatStyle,
-    ): FormatStyle = if (left.ordinal >= right.ordinal) left else right
 }

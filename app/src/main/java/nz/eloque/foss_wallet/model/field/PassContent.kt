@@ -84,12 +84,13 @@ sealed class PassContent(
 
     data class DateTime(
         val dateTime: PassDateTime,
-        val format: FormatStyle,
+        val dateStyle: FormatStyle,
+        val timeStyle: FormatStyle,
         val isRelative: Boolean,
     ) : PassContent(DATE_TIME) {
         override fun contains(query: String) = query inIgnoreCase prettyPrint()
 
-        override fun prettyPrint(): String = dateTime.prettyDateTime(format, isRelative)
+        override fun prettyPrint(): String = dateTime.prettyDateTime(dateStyle, timeStyle, isRelative)
 
         override fun isEmpty(): Boolean = false
     }
@@ -124,7 +125,8 @@ sealed class PassContent(
             return when (id) {
                 DATE -> Date(date, format, isRelative)
                 TIME -> Time(date, format, isRelative)
-                else -> DateTime(date, format, isRelative)
+                // Values stored without a time style use the date style for both.
+                else -> DateTime(date, format, getOrNull(3)?.toFormatStyleOrNull() ?: format, isRelative)
             }
         }
 
@@ -149,7 +151,7 @@ sealed class PassContent(
             is Numeric -> "$id|$value|${style.name}"
             is Date -> temporal(date, format, isRelative)
             is Time -> temporal(time, format, isRelative)
-            is DateTime -> temporal(dateTime, format, isRelative)
+            is DateTime -> "${temporal(dateTime, dateStyle, isRelative)}|${timeStyle.name}"
         }
 
     private fun temporal(

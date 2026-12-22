@@ -47,9 +47,10 @@ fun JSONArray.forEach(action: (JSONObject) -> Unit) {
 }
 
 fun PassDateTime.prettyDateTime(
-    style: FormatStyle = FormatStyle.SHORT,
+    dateStyle: FormatStyle = FormatStyle.SHORT,
+    timeStyle: FormatStyle = FormatStyle.SHORT,
     isRelative: Boolean = false,
-): String = this.pretty(DateTimeFormatter.ofLocalizedDateTime(style), isRelative)
+): String = this.pretty(DateTimeFormatter.ofLocalizedDateTime(dateStyle, timeStyle), isRelative)
 
 fun PassDateTime.prettyDate(
     style: FormatStyle = FormatStyle.SHORT,
