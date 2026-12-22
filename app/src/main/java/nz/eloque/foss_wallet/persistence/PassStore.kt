@@ -70,7 +70,7 @@ class PassStore
             val existing = passRepository.findById(pass.id)
 
             insert(loadResult)
-            if (pass.updatable()) updateScheduler.scheduleUpdate(pass)
+            if (pass.updatable()) updateScheduler.scheduleUpdate(pass) else updateScheduler.cancelUpdate(pass)
             if (existing != null) return ImportResult.Replaced
             if (passRepository.metadata(pass.id)?.archived == true) {
                 passRepository.archive(pass)
@@ -101,6 +101,8 @@ class PassStore
                 loadResult.pass
                     .applyLocalization(Locale.getDefault().toLanguageTag())
             localizedPass.updatedFields(pass).forEach { notificationService.post(it.changeMessage) }
+            // This can cancel the worker running this update, so it must stay the last step.
+            if (!loadResult.pass.pass.updatable()) updateScheduler.cancelUpdate(pass)
             return UpdateResult.Success(UpdateContent.Pass(localizedPass))
         }
 

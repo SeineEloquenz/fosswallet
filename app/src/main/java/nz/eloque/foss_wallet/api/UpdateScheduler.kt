@@ -2,8 +2,10 @@ package nz.eloque.foss_wallet.api
 
 import android.util.Log
 import androidx.work.BackoffPolicy
+import androidx.work.Constraints
 import androidx.work.Data
 import androidx.work.ExistingPeriodicWorkPolicy
+import androidx.work.NetworkType
 import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import dagger.Lazy
@@ -21,9 +23,9 @@ class UpdateScheduler
         private val settingsStore: SettingsStore,
         private val workManager: Lazy<WorkManager>,
     ) {
-        suspend fun disableSync() {
-            val updatablePasses = passRepository.updatable()
-            updatablePasses.forEach { cancelUpdate(it) }
+        fun disableSync() {
+            Log.i(TAG, "Canceled all pass updates")
+            workManager.get().cancelAllWorkByTag(WORK_TAG)
         }
 
         suspend fun enableSync() {
@@ -43,7 +45,8 @@ class UpdateScheduler
                 val workRequest =
                     PeriodicWorkRequestBuilder<UpdateWorker>(settingsStore.syncInterval().toJavaDuration())
                         .setInputData(Data.Builder().putString("id", pass.id).build())
-                        .addTag("update")
+                        .addTag(WORK_TAG)
+                        .setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build())
                         .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, 1, TimeUnit.MINUTES)
                         .build()
                 workManager.get().enqueueUniquePeriodicWork(
@@ -61,5 +64,6 @@ class UpdateScheduler
 
         companion object {
             const val TAG = "UpdateScheduler"
+            private const val WORK_TAG = "update"
         }
     }
