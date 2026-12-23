@@ -1,0 +1,2 @@
+Låt programinnehållet sträcka sig hela vägen under navigeringsfältet
+Ta bort den oanvända detaljknappen från meddelandet om lyckad kortuppdatering

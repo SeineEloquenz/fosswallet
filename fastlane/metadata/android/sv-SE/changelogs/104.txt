@@ -1,0 +1,2 @@
+Lägg till ytterligare en länk till arkivet
+Flytta uppdateringsknappen till programfältet i kortvyn

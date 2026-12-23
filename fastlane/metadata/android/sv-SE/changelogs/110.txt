@@ -1,0 +1,6 @@
+Visa evenemangsdatum i plånboksvyn
+Gör länkar i beskrivningar klickbara
+Ge stöd för språkkoder med bindestreck (t.ex. en-us)
+Visa etiketternas färger
+Optimera streckkodsvisningen något
+Rätta bakåtnavigering från skanningsvyn

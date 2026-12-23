@@ -1,0 +1,2 @@
+Ange att skapade kort inte kan exporteras
+Lägg till en länk till Wikipedias artikel om streckkodsformat när kort skapas

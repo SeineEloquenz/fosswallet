@@ -1,0 +1,3 @@
+Tillåt inläsning av andra kodningar än UTF-8
+Rätta en möjlig krasch när .pkpasses-filer läses in
+Uppdatera översättningar

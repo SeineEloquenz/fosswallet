@@ -1,0 +1,5 @@
+Flytta borttagning av kort från svepning till FAB-menyn
+Lägg till haptisk återkoppling vid kortval
+Lägg till bygginformation på sidan Om
+Rätta att tangentbordet inte försvann när man tryckte på ”Klar” vid filtrering
+Rätta avklippta hörn när kort i en grupp sveps

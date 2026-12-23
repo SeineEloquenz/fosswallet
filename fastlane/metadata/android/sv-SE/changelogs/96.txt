@@ -1,0 +1,6 @@
+Visa alla streckkoder som finns i korten
+Tillåt ytterligare fält när kort skapas
+Gör ytterligare länkar klickbara vid import
+Gör om flödet för att lägga till kort
+Tillåt delning av bilder för import
+Gör om kortvalet så att det använder långa tryck i stället för svepning

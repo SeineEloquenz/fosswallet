@@ -1,0 +1,2 @@
+Gör om kortens stil så att den liknar Apple Wallet mer
+Förbättra prestandan för plånboken och visningen av kort

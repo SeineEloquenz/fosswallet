@@ -1,0 +1,2 @@
+Lägg till tjeckisk översättning. Tack till Fjuro!
+Använd engelsk kortöversättning om systemets standardspråk saknas i kortet

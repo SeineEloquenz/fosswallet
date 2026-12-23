@@ -1,0 +1,6 @@
+Gör om kalender- och navigeringsknapparna
+Gör om tidszonshanteringen (felaktiga kort måste läggas till igen för att detta ska fungera)
+Gör om inställningsskärmen
+Lägg till svensk översättning
+Rätta att aviseringar utlöstes för ofta
+Rätta en krasch när kort tas bort

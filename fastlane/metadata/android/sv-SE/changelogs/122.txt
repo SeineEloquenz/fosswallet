@@ -1,0 +1,10 @@
+Lägg till förhandsvisning vid skanning av bilder och PDF-filer
+Visa ytterligare informationsfält och åtgärdslänkar
+Markera ogiltigförklarade kort
+Ge stöd för justering av kortfält
+Ge stöd för extra fältrader på evenemangsbiljetter
+Lokalisera organisationsnamn, logotyptext och bilder
+Formatera valuta- och talfält
+Varna innan QR-koder används för streckkodsformat som saknar stöd
+Ge stöd för ITF-streckkoder från Apple-kort
+Meddela Gadgetbridge om kortuppdateringar

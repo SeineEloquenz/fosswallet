@@ -1,0 +1,4 @@
+Lägg till kompatibilitetsläge för äldre skannrar
+Rätta att stående bilder visades för små
+Rätta att åtgärden Arkivera visades i arkivet i stället för Återställ från arkiv
+Uppdatera översättningar

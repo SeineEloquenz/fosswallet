@@ -1,0 +1,5 @@
+Lägg till filterbrickor i plånboksvyn för att filtrera kort efter typ
+Lägg till val av ikon eller logotyp när kort skapas
+Ändra kortens standardbakgrundsfärg något
+Uppdatera översättningar
+Rätta rullningspositionen i plånboksvyn vid bakåtnavigering
