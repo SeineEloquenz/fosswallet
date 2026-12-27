@@ -130,9 +130,6 @@ fun WalletView(
                 .fillMaxSize()
                 .nestedScroll(scrollBehavior.nestedScrollConnection),
     ) {
-        val groups = sortedPasses.filter { it.first != null }
-        val ungrouped = sortedPasses.filter { it.first == null }.flatMap { it.second }
-
         item {
             FilterBlock(
                 walletViewModel = walletViewModel,
@@ -144,53 +141,55 @@ fun WalletView(
             )
         }
 
-        items(groups) { (groupId, passes) ->
-            GroupCard(
-                groupId = groupId!!,
-                passes = passes,
-                allTags = tags,
-                onClick = { onOpenPass(it.id) },
-                walletViewModel = walletViewModel,
-                selectedPasses = selectedPasses,
-            )
-        }
         items(
-            items = ungrouped,
-            key = { it.pass.id },
-        ) { pass ->
-            val isSelectionMode = selectedPasses.isNotEmpty()
-            SwipeToDismiss(
-                leftSwipeBackground = {
-                    Icon(imageVector = if (archive) Icons.Default.Unarchive else Icons.Default.Archive, contentDescription = null)
-                },
-                rightSwipeBackground = {
-                    Icon(imageVector = Icons.Default.Delete, contentDescription = null, tint = MaterialTheme.colorScheme.error)
-                },
-                allowLeftSwipe = !isSelectionMode,
-                allowRightSwipe = !isSelectionMode,
-                onLeftSwipe = { if (archive) walletViewModel.unarchive(pass.pass) else walletViewModel.archive(pass.pass) },
-                onRightSwipe = { passToDelete.value = pass },
-            ) {
-                val isSelected = selectedPasses.contains(pass)
-                val scale by animateFloatAsState(if (isSelected) 0.95f else 1f)
-                Box {
-                    PassCard(
-                        localizedPass = pass,
-                        allTags = tags,
-                        modifier = Modifier.scale(scale),
-                        onClick = {
-                            if (selectedPasses.isNotEmpty()) {
+            items = sortedPasses,
+            key = { (groupId, passes) -> groupId ?: passes.single().pass.id },
+        ) { (groupId, passes) ->
+            if (groupId != null) {
+                GroupCard(
+                    groupId = groupId,
+                    passes = passes,
+                    allTags = tags,
+                    onClick = { onOpenPass(it.id) },
+                    walletViewModel = walletViewModel,
+                    selectedPasses = selectedPasses,
+                )
+            } else {
+                val pass = passes.single()
+                val isSelectionMode = selectedPasses.isNotEmpty()
+                SwipeToDismiss(
+                    leftSwipeBackground = {
+                        Icon(imageVector = if (archive) Icons.Default.Unarchive else Icons.Default.Archive, contentDescription = null)
+                    },
+                    rightSwipeBackground = {
+                        Icon(imageVector = Icons.Default.Delete, contentDescription = null, tint = MaterialTheme.colorScheme.error)
+                    },
+                    allowLeftSwipe = !isSelectionMode,
+                    allowRightSwipe = !isSelectionMode,
+                    onLeftSwipe = { if (archive) walletViewModel.unarchive(pass.pass) else walletViewModel.archive(pass.pass) },
+                    onRightSwipe = { passToDelete.value = pass },
+                ) {
+                    val isSelected = selectedPasses.contains(pass)
+                    val scale by animateFloatAsState(if (isSelected) 0.95f else 1f)
+                    Box {
+                        PassCard(
+                            localizedPass = pass,
+                            allTags = tags,
+                            modifier = Modifier.scale(scale),
+                            onClick = {
+                                if (selectedPasses.isNotEmpty()) {
+                                    if (selectedPasses.contains(pass)) selectedPasses.remove(pass) else selectedPasses.add(pass)
+                                } else {
+                                    onOpenPass(pass.pass.id)
+                                }
+                            },
+                            onLongClick = {
                                 if (selectedPasses.contains(pass)) selectedPasses.remove(pass) else selectedPasses.add(pass)
-                            } else {
-                                onOpenPass(pass.pass.id)
-                            }
-                        },
-                        onLongClick = {
-                            if (selectedPasses.contains(pass)) selectedPasses.remove(pass) else selectedPasses.add(pass)
-                        },
-                        showEntirePass = false,
-                    )
-                    if (isSelected) SelectionIndicator(Modifier.align(Alignment.TopEnd))
+                            },
+                            showEntirePass = false,
+                        )
+                        if (isSelected) SelectionIndicator(Modifier.align(Alignment.TopEnd))
+                    }
                 }
             }
         }
