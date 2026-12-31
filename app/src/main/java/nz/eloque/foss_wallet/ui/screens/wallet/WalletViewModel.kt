@@ -41,8 +41,33 @@ data class ImportEvent(
     val openPass: Boolean,
 )
 
-/** A sorted list of pass groups, keyed by their (nullable) group id. */
+/** Display rows keyed by their (nullable) group id; each ungrouped pass is its own row. */
 typealias GroupedPasses = List<Pair<Long?, List<LocalizedPassWithTags>>>
+
+/**
+ * Turns already sorted passes into display rows without reordering them.
+ * Ungrouped passes become individual rows; earliest-date sorting places each group at its first member,
+ * while other sort options keep all groups before the ungrouped passes.
+ */
+internal fun orderedPassRows(
+    sortedPasses: List<LocalizedPassWithTags>,
+    sortOption: SortOption,
+): GroupedPasses {
+    val grouped = sortedPasses.groupBy { it.metadata.groupId }
+    if (sortOption != SortOption.RelevantDateEarliest) {
+        return grouped.filterKeys { it != null }.toList() +
+            grouped[null].orEmpty().map { null to listOf(it) }
+    }
+    val seenGroups = mutableSetOf<Long>()
+    return sortedPasses.mapNotNull { pass ->
+        val groupId = pass.metadata.groupId
+        when {
+            groupId == null -> null to listOf(pass)
+            seenGroups.add(groupId) -> groupId to grouped.getValue(groupId)
+            else -> null
+        }
+    }
+}
 
 @HiltViewModel
 class WalletViewModel
@@ -71,7 +96,7 @@ class WalletViewModel
         val tagFilter = _tagFilter.asStateFlow()
 
         /**
-         * Fully filtered, sorted and grouped passes, partitioned by their archived state.
+         * Fully filtered, sorted display rows, partitioned by their archived state.
          */
         val displayedPasses: StateFlow<Map<Boolean, GroupedPasses>> =
             combine(
@@ -85,7 +110,7 @@ class WalletViewModel
                     .filter { localizedPass -> tag == null || localizedPass.tags.contains(tag) }
                     .sortedWith(sortOption.comparator)
                     .groupBy { it.metadata.archived }
-                    .mapValues { (_, list) -> list.groupBy { it.metadata.groupId }.toList() }
+                    .mapValues { (_, list) -> orderedPassRows(list, sortOption) }
             }.flowOn(Dispatchers.Default)
                 .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyMap())
 
