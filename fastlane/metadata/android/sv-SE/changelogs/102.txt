@@ -1,0 +1,4 @@
+Genvägar använder nu adaptiva ikoner
+Förbättrad layout för ombordstigningskort
+Ta bort dubbelklicksgenvägen för att öppna streckkoden från plånboken
+Rätta felaktig tidszonshantering

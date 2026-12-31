@@ -1,0 +1,10 @@
+* Vorschau für Bild- und PDF-Scans hinzugefügt
+* Zusätzliche Informationsfelder und Aktionslinks werden angezeigt
+* Ungültige Pässe werden markiert
+* Ausrichtung der Passfelder wird unterstützt
+* Zusatzfeldzeilen für Veranstaltungstickets werden unterstützt
+* Name der Organisation, Logo-Text und Bilder werden übersetzt
+* Währungs- und Zahlenfelder formatiert
+* Vor dem Rückgriff auf QR-Codes bei nicht unterstützten Barcode-Formaten warnen
+* ITF-Barcodes aus Apple-Pässen werden unterstützt
+* Benachrichtigung für Gadgetbridge über Aktualisierungen von Pässen

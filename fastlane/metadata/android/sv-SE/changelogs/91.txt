@@ -1,0 +1,2 @@
+Rätta att panelikonen för snabbinställningar inte sparades
+Rätta en regression vid inläsning av streckkoder

@@ -1,0 +1,2 @@
+Rätta ett problem med tidszonshanteringen
+Rätta flera fel vid tolkning av lokaliseringar

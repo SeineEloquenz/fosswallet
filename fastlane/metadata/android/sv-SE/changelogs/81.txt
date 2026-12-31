@@ -1,0 +1,4 @@
+Lägg till ett vitt kort med utfyllnad runt koden och alternativtexten
+Lägg till stöd för relativa datum och datum som ignorerar tidszoner (korten måste importeras igen för att använda dessa taggar)
+Rätta att remsorna inte täckte kortets hela bredd
+Uppdatera översättningar

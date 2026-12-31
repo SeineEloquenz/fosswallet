@@ -1,0 +1,3 @@
+Importera ombordstigningskort från skannade IATA BCBP-koder
+Öppna skannade webbadresser i webbvisningen för att hämta kort därifrån
+Små stiländringar för manuellt skapade kort

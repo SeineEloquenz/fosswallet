@@ -1,0 +1,10 @@
+Förbättra efterlevnaden av Passbook API-specifikationen
+Visa tidsstämpeln ”senast uppdaterad” under kort som kan uppdateras
+Tillåt svepning mellan streckkoder i helskärm
+Lägg till en inställning för att höja ljusstyrkan endast i helskärmsvyn för streckkoder
+Lägg till SVG-ikoner för skapade kort
+Rätta ett problem vid import av EasyJet BCBP
+Rätta uteblivna felmeddelanden när kalender- eller kartprogram saknas
+Rätta att vissa koder inte importerades korrekt
+Rätta att kortskaparen tömdes när skärmen roterades
+Rätta att panelen för snabbinställningar inte svarade

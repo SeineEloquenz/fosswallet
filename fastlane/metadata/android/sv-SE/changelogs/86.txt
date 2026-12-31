@@ -1,0 +1,9 @@
+Lägg till en WebView för iOS för att hämta kort
+Lägg till grundläggande stöd för att skapa kort. Obs! Dessa kort kan ännu inte exporteras
+Gör det möjligt att öppna streckkoden i helskärm genom att hålla ned ett kort
+Ge stöd för formaterade värden i kortfält
+Ge stöd för fältet relevantDates
+Gruppera som standard kort som importerats från .pkpasses
+Uppdatera översättningar
+
+Rätta ett problem vid import av vissa .pkpasses-filer

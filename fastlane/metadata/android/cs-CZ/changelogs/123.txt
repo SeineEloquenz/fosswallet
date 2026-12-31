@@ -1,0 +1,3 @@
+* Oprava vykreslování, díky níž se starší režim vykreslování stane zastaralým
+* Oprava pádu aplikace při otevírání některých lístků, jejichž pole obsahují odkazy
+* Ignorování nespolehlivých detekcí odkazů v polích lístků

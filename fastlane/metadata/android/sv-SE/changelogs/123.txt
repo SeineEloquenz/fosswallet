@@ -1,0 +1,3 @@
+Rätta visningen så att det äldre visningsläget blir överflödigt
+Rätta en krasch när vissa kort med länkar i sina fält öppnas
+Ignorera osäkra länkidentifieringar i kortfält

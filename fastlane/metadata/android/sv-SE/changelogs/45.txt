@@ -1,0 +1,5 @@
+Gör om alla kortvyer så att de bättre följer Apples riktlinjer
+Ta emot delningar från PassAndroid
+Visa alternativtexter för streckkoder
+Lägg till en knapp för att ångra sökning vid kortfiltrering
+Gör ledtråden för val vid svepning mindre framträdande

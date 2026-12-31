@@ -140,4 +140,21 @@
     <string name="no_passes_found_in_file">Δεν βρέθηκαν πάσα σε αυτό το αρχείο</string>
     <string name="nothing_to_export">Δεν υπάρχει κάτι προς εξαγωγή: Τα πάσα που έχουν δημιουργηθεί δεν μπορούν προς το παρόν να εξαχθούν</string>
     <string name="export_skipped_passes">Εξήχθησαν %1$d πάσα, ενώ παραλείφθηκαν %2$d πάσα που έχουν δημιουργηθεί</string>
+    <string name="fullscreen_only_brightness">Μόνο στην προβολή γραμμοκώδικα σε πλήρη οθόνη</string>
+    <string name="pass_voided">Ακυρωμένο</string>
+    <string name="additional_info">Επιπλέον πληροφορίες</string>
+    <string name="barcode_format_fallback_title">Η μορφή του γραμμοκώδικα δεν διατηρήθηκε</string>
+    <string name="links">Σύνδεσμοι</string>
+    <string name="no_app_for_link">Δεν βρέθηκε εφαρμογή για να ανοιχθεί αυτός ο σύνδεσμος</string>
+    <string name="link_management">Διαχείριση</string>
+    <string name="link_transfer">Μεταφορά</string>
+    <string name="link_upgrade">Αναβάθμιση</string>
+    <string name="link_change_seat">Αλλαγή θέσης</string>
+    <string name="link_add_on">Πρόσθετα</string>
+    <string name="link_merchandise">Εμπορεύματα</string>
+    <string name="link_entertainment">Ψυχαγωγία</string>
+    <string name="link_purchase_additional_baggage">Αγορά επιπλέον αποσκευής</string>
+    <string name="link_purchase_wifi">Αγορά Wi-Fi</string>
+    <string name="link_purchase_parking">Αγορά θέσης στάθμευσης</string>
+    <string name="link_accessibility">Προσβασιμότητα</string>
 </resources>

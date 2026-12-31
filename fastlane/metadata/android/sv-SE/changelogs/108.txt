@@ -1,0 +1,4 @@
+Inledande stöd för bild- och PDF-bilagor
+Förtydliga namnen på sorteringsalternativen
+Ta bort fokus från filterfältet vid bakåtnavigering
+Svepikonen för borttagning är nu röd

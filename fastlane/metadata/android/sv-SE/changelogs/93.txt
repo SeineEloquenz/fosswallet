@@ -1,0 +1,2 @@
+Tillåt tomma värden i importerade fält
+Visa ett kort meddelande med flygplatsens namn när flygplatskoden hålls ned

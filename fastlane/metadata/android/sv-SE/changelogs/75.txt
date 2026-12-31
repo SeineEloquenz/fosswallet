@@ -1,0 +1,6 @@
+Tillåt vissa avvikelser från JSON-standarden vid import
+Tillåt att flera kort läggs till samtidigt
+Lägg till en licensskärm för tredjepartsprogram
+Lägg till kinesisk översättning (traditionella tecken)
+Rätta vissa felaktiga marginaler vid knappnavigering
+Uppdatera översättningar
