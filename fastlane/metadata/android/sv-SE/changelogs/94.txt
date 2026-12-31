@@ -1,0 +1,5 @@
+Lägg till skanning av bildfiler när kort skapas
+Visa färgens hexadecimala värde när taggar skapas
+Lägg till stöd för streckkoderna Code 39 och Code 93
+Rätta att ljusstyrkeökningen slutade fungera efter att helskärmsvyn för streckkoder stängts
+Rätta att vagnreturer visades i Eurostar-kort

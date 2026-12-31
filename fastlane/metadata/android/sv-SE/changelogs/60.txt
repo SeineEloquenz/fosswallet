@@ -1,0 +1,2 @@
+Lägg till en inläsningsanimering på knappen för kortuppdatering
+Uppdatera översättningar

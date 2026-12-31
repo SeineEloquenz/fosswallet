@@ -1,0 +1,2 @@
+Visa endimensionella kort bredare horisontellt
+Rätta att kort återställdes från arkivet när de uppdaterades

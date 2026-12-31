@@ -1,0 +1,5 @@
+Lägg till en panel för snabbinställningar som öppnar programmet
+Uppdatera översättningar
+Rätta att uppdateringsaviseringar inte lokaliserades
+Rätta beräkningen av vilka fält som ska visa en uppdateringsavisering
+Rätta felaktig placering av det sista fältet på raden

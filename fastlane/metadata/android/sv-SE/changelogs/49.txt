@@ -1,0 +1,4 @@
+Lägg till en inställningsskärm för kortuppdateringar
+Använd teckenuppsättningen från kortet och fall bara tillbaka på UTF-8 om den är okänd.
+Obs! Detta gäller bara kort som importeras från och med den här versionen. Äldre kort använder fortfarande UTF-8 om de inte tas bort och importeras igen.
+Rätta felaktig kortvisning när logotyp eller logotyptext saknas

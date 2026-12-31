@@ -1,0 +1,7 @@
+Ny programikon
+Lägg till grekisk översättning
+Lägg till tydligare indikatorer för kortval
+Förbättra härledningen av kortens bakgrundsfärg
+Rätta att kort som delats från andra program inte syntes förrän programmet startats om
+Rätta att innehållet inte gick att rulla hela vägen upp när skärmtangentbordet var öppet
+Uppdatera översättningar

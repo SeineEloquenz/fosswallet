@@ -1,0 +1,1 @@
+Rätta att bekräftelsedialogen för borttagning saknades när borttagning startades från kortvyn

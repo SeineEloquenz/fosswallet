@@ -1,0 +1,3 @@
+Uppdatera ikonerna för transportsätt på ombordstigningskort något
+Förbättra identifieringen av kortens bakgrundsfärg
+Rätta att automatisk arkivering återställde vissa kort från arkivet

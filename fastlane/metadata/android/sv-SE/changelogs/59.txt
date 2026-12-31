@@ -1,0 +1,3 @@
+Lägg till en inställning för streckkodens placering i helskärm (överst/mitten)
+Tillåt att ett enskilt kort tas bort från en befintlig grupp
+Tillåt att ett enskilt kort läggs till i en befintlig grupp

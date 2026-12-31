@@ -1,0 +1,4 @@
+Tillåt svepning mellan grupperade kort i kortvyn
+Visa bonusmedlemsnummer på ombordstigningskort
+Inledande stöd för att dela PDF-filer till FossWallet
+Obs! Den ursprungliga PDF-filen läggs för närvarande inte till som bilaga och den första hittade streckkoden används för kortet

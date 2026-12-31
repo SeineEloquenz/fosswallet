@@ -1,0 +1,3 @@
+Förbättra utformningen av panelen för snabbinställningar
+Implementera stöd för kortfält som hänvisar till andra lokaliseringar
+Uppdatera översättningar

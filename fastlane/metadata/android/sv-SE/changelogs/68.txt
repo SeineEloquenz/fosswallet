@@ -1,0 +1,4 @@
+Tillåt ytterligare avsikter för att öppna kort
+Visa ett kort meddelande vid import av dubblettkort
+Ändra ikonen för att rensa filtret
+Uppdatera översättningar

@@ -1,0 +1,4 @@
+Lägg till en widget för att filtrera kortlistan
+Förbättra datumformateringen
+Lagra de ursprungliga kortfilerna i programmet och tillåt återexport
+Rätta att kortet var klickbart i kortvyn

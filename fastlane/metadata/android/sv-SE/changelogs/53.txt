@@ -1,0 +1,4 @@
+Lade till estnisk översättning
+Uppdatera översättningar
+Visa remsbilden i förhandsvisningen av tomma kort
+Rätta en möjlig krasch på grund av felaktiga datumformat i kort

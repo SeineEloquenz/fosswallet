@@ -1,0 +1,1 @@
+Rätta en regression som hindrade vissa ombordstigningskort från att visas korrekt

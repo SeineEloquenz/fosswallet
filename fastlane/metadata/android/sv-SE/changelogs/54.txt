@@ -1,0 +1,4 @@
+Lägg till polsk översättning
+Lägg till glidande animeringar mellan vyer
+Lägg till en länk till integritetsinformationen på sidan Om
+Uppdaterade översättningar

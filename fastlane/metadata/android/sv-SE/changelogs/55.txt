@@ -1,0 +1,4 @@
+Förbättra återkopplingen när kortuppdateringar misslyckas
+Dölj knappen för att lägga till i kalendern om kortet saknar datum
+Uppdatera översättningar
+Rätta ett layoutfel där fält visades utanför skärmen

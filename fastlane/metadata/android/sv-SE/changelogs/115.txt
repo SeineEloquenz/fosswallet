@@ -1,0 +1,5 @@
+Ge stöd för bakgrundsbilder på kort
+Gör resultaten av export av pkpasses tydligare
+Visa när ett kort har importerats till arkivet eftersom dess datum har passerat
+Ändra utseendet på inmatningsfälten i inställningarna
+Rätta den vertikala justeringen av kort med liten höjd

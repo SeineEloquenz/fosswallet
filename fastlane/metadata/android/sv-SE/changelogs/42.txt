@@ -1,0 +1,5 @@
+Lägg till gruppering av kort
+Lägg till svepgester för att gruppera och ta bort kort
+Lägg till aviseringar om kortuppdateringar
+Lägg till stöd för lättlästa datum och tider
+Rätta felaktiga färger på generella ombordstigningskort

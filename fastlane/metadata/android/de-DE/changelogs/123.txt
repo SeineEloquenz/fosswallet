@@ -1,0 +1,3 @@
+* Korrektur der Darstellung, um den alten Darstellungsmodus überflüssig zu machen
+* Behebung eines Absturzes beim Öffnen bestimmter Pässe, deren Felder Links enthalten
+* Unzuverlässige Link-Erkennungen in Passfeldern werden ignoriert

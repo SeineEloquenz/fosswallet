@@ -1,0 +1,3 @@
+Lägg till stöd för bakgrundsfärger angivna i hexadecimal form
+Lägg till lettisk översättning
+Rätta en krasch vid sortering
